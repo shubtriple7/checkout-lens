@@ -2,9 +2,15 @@
 
 Checkout Lens is a Chrome extension that shows the amount Amazon India displays at checkout and which visible fees or discounts explain it.
 
-![Checkout Lens showing an example subtotal, two fees, and the checkout total](docs/checkout-preview.png)
+## Demo
 
-The screenshot uses a synthetic checkout fixture. The example shows ₹1,499.00 in items, ₹40.00 in delivery, and a ₹9.00 platform fee for a displayed total of ₹1,548.00.
+![Checkout Lens reads a displayed total, flags an unexplained change, and collapses the panel](docs/checkout-demo.gif)
+
+These captures show the real extension running in Chromium on a simulated checkout. The first receipt shows ₹1,499.00 in items, ₹40.00 in delivery, and a ₹9.00 platform fee. Then the displayed total rises by ₹10.00 without a matching fee row, and the extension flags the difference.
+
+| Fee breakdown | Unexplained difference |
+| --- | --- |
+| ![Checkout Lens showing the subtotal, delivery, platform fee, and displayed total](docs/checkout-preview.png) | ![Checkout Lens showing an additional unexplained difference of ten rupees](docs/checkout-unexplained.png) |
 
 ## Try it in Chrome
 
