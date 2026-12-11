@@ -1,0 +1,45 @@
+name: Scheduled portfolio launch
+
+on:
+  schedule:
+    - cron: '30,40,50 9 12 12 *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ secrets.PORTFOLIO_PUBLISH_TOKEN }}
+    steps:
+      - name: Verify access and publish at the scheduled time
+        shell: bash
+        run: |
+          set -euo pipefail
+          target='shubtriple7/checkout-lens'
+          test "$GITHUB_REPOSITORY" = "$target"
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::Set the PORTFOLIO_PUBLISH_TOKEN Actions secret before the scheduled launch."
+            exit 1
+          fi
+          now=$(date -u +%s)
+          start=$(date -u -d '2026-12-12 09:30:00 UTC' +%s)
+          end=$(date -u -d '2026-12-12 18:30:00 UTC' +%s)
+          if (( now < start )); then
+            gh api "repos/$target" --jq .visibility
+            echo "Repository access verified. The scheduled publication time has not arrived."
+            exit 0
+          fi
+          if (( now >= end )); then
+            echo "Outside the authorized publication date."
+            exit 0
+          fi
+          visibility=$(gh api "repos/$target" --jq .visibility)
+          if [[ "$visibility" != public ]]; then
+            visibility=$(gh api --method PATCH "repos/$target" -F private=false --jq .visibility)
+          fi
+          test "$visibility" = public
+          curl --fail --silent --show-error --retry 4 --retry-all-errors -o /dev/null "https://api.github.com/repos/$target/readme"
+          echo "Public repository and README verified."
