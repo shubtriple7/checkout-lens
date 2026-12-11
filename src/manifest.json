@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Checkout Lens",
+  "version": "0.1.0",
+  "description": "Read Amazon India’s displayed order total and see which fees and discounts explain it.",
+  "content_scripts": [
+    {
+      "matches": ["https://www.amazon.in/checkout*", "https://www.amazon.in/gp/buy/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
