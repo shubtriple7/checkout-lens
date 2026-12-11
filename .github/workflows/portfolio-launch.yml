@@ -27,9 +27,15 @@ jobs:
           now=$(date -u +%s)
           start=$(date -u -d '2026-12-12 09:30:00 UTC' +%s)
           end=$(date -u -d '2026-12-12 18:30:00 UTC' +%s)
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            before=$(gh api "repos/$target" --jq .visibility)
+            after=$(gh api --method PATCH "repos/$target" --input - --jq .visibility <<< '{}')
+            test "$before" = "$after"
+            echo "Hosted runner verified repository administration access. Visibility is still $after."
+            exit 0
+          fi
           if (( now < start )); then
-            gh api "repos/$target" --jq .visibility
-            echo "Repository access verified. The scheduled publication time has not arrived."
+            echo "The scheduled publication time has not arrived."
             exit 0
           fi
           if (( now >= end )); then
